@@ -5,6 +5,7 @@
 //  Created by Rudrank Riyam on 22/03/21.
 //
 
+import Combine
 import SwiftUI
 
 /// This view has been taken from the repository by Nate Farrell. I played around with the code to adjust it for my requirements.
@@ -31,7 +32,7 @@ public struct AnimatedGradientView: View {
             LinearGradient(gradient: Gradient(colors: gradientB), startPoint: .bottomTrailing, endPoint: .topLeading)
                 .opacity(self.firstPlane ? 0 : 1)
         }
-        .animation(.easeInOut(duration: 4.0))
+        .animation(.easeInOut(duration: 4.0), value: firstPlane)
         .onReceive(timer) { _ in
             if colorIndex == gradients.count {
                 colorIndex = 0
