@@ -250,4 +250,57 @@ struct BlocKitColorTests {
         expectClose(dark.b, 0.0)
         expectClose(dark.a, 1.0)
     }
+
+    @Test("Color.prominence handles grayscale colors without crashing and clamps RGB to 0...1")
+    func prominenceGrayscaleAndClamping() throws {
+        let whiteLight = try rgba(of: Color.white.prominence(scheme: .light))
+        expectClose(whiteLight.r, 0.85)
+        expectClose(whiteLight.g, 0.85)
+        expectClose(whiteLight.b, 0.85)
+
+        let whiteDark = try rgba(of: Color.white.prominence(scheme: .dark))
+        expectClose(whiteDark.r, 1.0)
+        expectClose(whiteDark.g, 1.0)
+        expectClose(whiteDark.b, 1.0)
+
+        let blackLight = try rgba(of: Color.black.prominence(scheme: .light))
+        expectClose(blackLight.r, 0.0)
+        expectClose(blackLight.g, 0.0)
+        expectClose(blackLight.b, 0.0)
+
+        let blackDark = try rgba(of: Color.black.prominence(scheme: .dark))
+        expectClose(blackDark.r, 0.15)
+        expectClose(blackDark.g, 0.15)
+        expectClose(blackDark.b, 0.15)
+
+        for scheme in [ColorScheme.light, ColorScheme.dark] {
+            let gray = try rgba(of: Color.gray.prominence(scheme: scheme))
+            #expect(gray.r >= 0.0 && gray.r <= 1.0)
+            #expect(gray.g >= 0.0 && gray.g <= 1.0)
+            #expect(gray.b >= 0.0 && gray.b <= 1.0)
+        }
+    }
+
+    @Test("Color.ringBackground resolves to neutral light gray in light mode and dark slate in dark mode")
+    func ringBackgroundResolvesByAppearance() throws {
+        #if os(macOS)
+        let nsColor = NSColor(Color.ringBackground)
+        let light = try rgba(of: nsColor, appearance: try #require(NSAppearance(named: .aqua)))
+        let dark = try rgba(of: nsColor, appearance: try #require(NSAppearance(named: .darkAqua)))
+        #elseif os(iOS) || os(visionOS)
+        let uiColor = UIColor(Color.ringBackground)
+        let light = try rgba(of: uiColor.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light)))
+        let dark = try rgba(of: uiColor.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark)))
+        #endif
+
+        expectClose(light.r, 200.0 / 255.0)
+        expectClose(light.g, 200.0 / 255.0)
+        expectClose(light.b, 200.0 / 255.0)
+        expectClose(light.a, 1.0)
+
+        expectClose(dark.r, 27.0 / 255.0)
+        expectClose(dark.g, 27.0 / 255.0)
+        expectClose(dark.b, 32.0 / 255.0)
+        expectClose(dark.a, 1.0)
+    }
 }

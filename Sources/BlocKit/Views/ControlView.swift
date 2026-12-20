@@ -38,16 +38,18 @@ public struct ControlView: View {
 
     public var body: some View {
         VStack(spacing: 0) {
-            Text("\(Int(round(value * step)))")
-                .tracking(1.0)
-                .foregroundStyle(color.gradient)
-                .fontWidth(.expanded)
-                .font(.system(.caption, design: .rounded))
-                .bold()
-                .frame(minWidth: 100)
-                .contentTransition(.numericText())
-                .animation(.smooth, value: value)
-                .accessibilityHidden(true)
+            if showText {
+                Text("\(Int(round(value * step)))")
+                    .tracking(1.0)
+                    .foregroundStyle(color.gradient)
+                    .fontWidth(.expanded)
+                    .font(.system(.caption, design: .rounded))
+                    .bold()
+                    .frame(minWidth: 100)
+                    .contentTransition(.numericText())
+                    .animation(.smooth, value: value)
+                    .accessibilityHidden(true)
+            }
 
             WideStepper(
                 $value,
@@ -67,9 +69,9 @@ public struct ControlView: View {
             }
         }
         .padding(.bottom, 20)
-        .onChange(of: value) { oldValue, newValue in
-            if Int(newValue * step) != roundedNumber && Int(newValue * step) % hapticRange == 0 {
-                roundedNumber = Int(newValue * step)
+        .onChange(of: value) { _, newValue in
+            if let newRounded = shouldTriggerHaptic(for: newValue, previousRounded: roundedNumber) {
+                roundedNumber = newRounded
                 hapticFeedback()
             }
         }
@@ -80,16 +82,33 @@ public struct ControlView: View {
         }
     }
 
+    internal func nextIncrementedValue(from current: Double) -> Double? {
+        guard step > 0, current < 1 else { return nil }
+        return min(1, current + (1 / step))
+    }
+
+    internal func nextDecrementedValue(from current: Double) -> Double? {
+        guard step > 0, current > 0 else { return nil }
+        return max(0, current - (1 / step))
+    }
+
+    internal func shouldTriggerHaptic(for newValue: Double, previousRounded: Int) -> Int? {
+        guard hapticRange > 0, step > 0 else { return nil }
+        let scaledValue = Int(newValue * step)
+        guard scaledValue != previousRounded, scaledValue % hapticRange == 0 else { return nil }
+        return scaledValue
+    }
+
     private func onDecrement() {
-        if value > 0 {
-            value -= (1 / step)
+        if let next = nextDecrementedValue(from: value) {
+            value = next
             hapticFeedback()
         }
     }
 
     private func onIncrement() {
-        if value < 1 {
-            value += (1 / step)
+        if let next = nextIncrementedValue(from: value) {
+            value = next
             hapticFeedback()
         }
     }

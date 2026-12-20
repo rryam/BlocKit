@@ -73,4 +73,19 @@ struct BlocKitSliderMathTests {
         let roundTripped = forward.convert(fromRange: (c.toMin, c.toMax), toRange: (c.fromMin, c.fromMax))
         expectClose(roundTripped, c.value)
     }
+
+    @Test(
+        "Zero-width source range returns safe 0 fallback instead of NaN or infinity",
+        arguments: [
+            (0.0, 0.0, 0.0, 100.0),
+            (5.0, 5.0, 10.0, 50.0),
+            (-10.0, -10.0, 0.0, 1.0),
+        ]
+    )
+    func zeroWidthSourceRangeReturnsZero(input: Double, bound: Double, toMin: Double, toMax: Double) {
+        let result = input.convert(fromRange: (bound, bound), toRange: (toMin, toMax))
+        #expect(result.isFinite)
+        #expect(!result.isNaN)
+        #expect(result == 0.0)
+    }
 }

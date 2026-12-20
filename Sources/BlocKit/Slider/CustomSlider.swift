@@ -54,6 +54,7 @@ struct CustomSlider<Component: View>: View {
     private func onDragChange(_ drag: DragGesture.Value,_ frame: CGRect) {
         let width = (knob: Double(knobWidth ?? frame.size.height), view: Double(frame.size.width))
         let xrange = (min: Double(0), max: Double(width.view - width.knob))
+        guard xrange.max > xrange.min else { return }
         var value = Double(drag.startLocation.x + drag.translation.width)
         value -= 0.5 * width.knob
         value = value > xrange.max ? xrange.max : value
@@ -64,6 +65,7 @@ struct CustomSlider<Component: View>: View {
     private func getOffsetX(frame: CGRect) -> CGFloat {
         let width = (knob: knobWidth ?? frame.size.height, view: frame.size.width)
         let xrange: (Double, Double) = (0, Double(width.view - width.knob))
+        guard xrange.1 > xrange.0, range.1 != range.0 else { return 0 }
         let result = self.value.convert(fromRange: range, toRange: xrange)
         return CGFloat(result)
     }
@@ -78,9 +80,11 @@ struct CustomSlider_Previews: PreviewProvider {
 
 extension Double {
     func convert(fromRange: (Double, Double), toRange: (Double, Double)) -> Double {
+        let span = fromRange.1 - fromRange.0
+        guard span != 0 else { return 0 }
         var value = self
         value -= fromRange.0
-        value /= Double(fromRange.1 - fromRange.0)
+        value /= span
         value *= toRange.1 - toRange.0
         value += toRange.0
         return value

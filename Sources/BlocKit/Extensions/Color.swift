@@ -93,12 +93,12 @@ public extension Color {
     static var ringBackground: Color {
 #if os(macOS)
         let darkRingBackgroundColor = NSColor(red: 27, green: 27, blue: 32)
-        let lightRingBackgroundColor = NSColor(red: 200, green: 200, blue: 20)
+        let lightRingBackgroundColor = NSColor(red: 200, green: 200, blue: 200)
         
         return Color(NSColor.dynamicColor(light: lightRingBackgroundColor, dark: darkRingBackgroundColor))
 #else
         let darkRingBackgroundColor = UIColor(red: 27, green: 27, blue: 32)
-        let lightRingBackgroundColor = UIColor(red: 200, green: 200, blue: 20)
+        let lightRingBackgroundColor = UIColor(red: 200, green: 200, blue: 200)
         
         return Color(UIColor { (traits) -> UIColor in
             return traits.userInterfaceStyle == .dark ? darkRingBackgroundColor : lightRingBackgroundColor
@@ -119,15 +119,42 @@ public extension Color {
             prominenceValue = -prominenceValue
         }
 
+        var red: CGFloat = 0.0
+        var green: CGFloat = 0.0
+        var blue: CGFloat = 0.0
+
         #if os(macOS)
-        let components = NSColor(self).cgColor.components
+        if let srgb = NSColor(self).usingColorSpace(.sRGB) {
+            red = srgb.redComponent
+            green = srgb.greenComponent
+            blue = srgb.blueComponent
+        } else if let components = NSColor(self).cgColor.components, !components.isEmpty {
+            red = components[0]
+            green = components.count >= 3 ? components[1] : components[0]
+            blue = components.count >= 3 ? components[2] : components[0]
+        }
         #else
-        let components = UIColor(self).cgColor.components
+        var alpha: CGFloat = 0.0
+        let uiColor = UIColor(self)
+        if !uiColor.getRed(&red, green: &green, blue: &blue, alpha: &alpha) {
+            if let srgbSpace = CGColorSpace(name: CGColorSpace.sRGB),
+               let converted = uiColor.cgColor.converted(to: srgbSpace, intent: .defaultIntent, options: nil),
+               let components = converted.components, components.count >= 3 {
+                red = components[0]
+                green = components[1]
+                blue = components[2]
+            } else if let components = uiColor.cgColor.components, !components.isEmpty {
+                red = components[0]
+                green = components.count >= 3 ? components[1] : components[0]
+                blue = components.count >= 3 ? components[2] : components[0]
+            }
+        }
         #endif
-        let red: CGFloat = components?[0] ?? 0.0
-        let green: CGFloat = components?[1] ?? 0.0
-        let blue: CGFloat = components?[2] ?? 0.0
-                
-        return Color(red: Double(red) - prominenceValue, green: Double(green) - prominenceValue, blue: Double(blue) - prominenceValue)
+
+        let clampedRed = min(max(Double(red) - prominenceValue, 0.0), 1.0)
+        let clampedGreen = min(max(Double(green) - prominenceValue, 0.0), 1.0)
+        let clampedBlue = min(max(Double(blue) - prominenceValue, 0.0), 1.0)
+
+        return Color(red: clampedRed, green: clampedGreen, blue: clampedBlue)
     }
 }

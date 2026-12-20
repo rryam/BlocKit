@@ -33,6 +33,7 @@ public struct SecondaryGradientButton: View {
         .modifier(BlocGlassButtonModifier())
         .buttonBorderShape(.roundedRectangle(radius: 16))
         .tint(disabled ? .gray : color)
+        .disabled(disabled)
         .accessibilityLabel(title)
         .accessibilityAddTraits(.isButton)
     }
