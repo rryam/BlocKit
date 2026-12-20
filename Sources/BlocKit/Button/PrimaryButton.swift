@@ -28,11 +28,7 @@ public struct PrimaryGradientButton: View {
                 .frame(maxWidth: .infinity)
         }
         .controlSize(.large)
-        #if os(iOS)
-        .buttonStyle(.glassProminent)
-        #else
-        .buttonStyle(.borderedProminent)
-        #endif
+        .modifier(BlocGlassProminentButtonModifier())
         .tint(color)
         .buttonBorderShape(.roundedRectangle(radius: 16))
         .accessibilityLabel(title)
@@ -59,14 +55,24 @@ public struct PrimaryButton: View {
                 .frame(maxWidth: .infinity)
         }
         .controlSize(.large)
-        #if os(iOS)
-        .buttonStyle(.glassProminent)
-        #else
-        .buttonStyle(.borderedProminent)
-        #endif
+        .modifier(BlocGlassProminentButtonModifier())
         .buttonBorderShape(.roundedRectangle(radius: 16))
         .accessibilityLabel(title)
         .accessibilityAddTraits(.isButton)
+    }
+}
+
+private struct BlocGlassProminentButtonModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        #if os(iOS)
+        if #available(iOS 26.0, *) {
+            content.buttonStyle(.glassProminent)
+        } else {
+            content.buttonStyle(.borderedProminent)
+        }
+        #else
+        content.buttonStyle(.borderedProminent)
+        #endif
     }
 }
 

@@ -39,11 +39,7 @@ public struct WideStepperButton: View {
                 .foregroundColor(condition ? color : .secondary.opacity(0.5))
                 .frame(width: 32, height: 32)
         }
-        #if os(iOS)
-        .buttonStyle(.glass)
-        #else
-        .buttonStyle(.bordered)
-        #endif
+        .modifier(BlocGlassButtonModifier())
         .buttonBorderShape(.circle)
         .disabled(!condition)
         .opacity(condition ? 1.0 : 0.3)

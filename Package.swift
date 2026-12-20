@@ -5,7 +5,7 @@ import PackageDescription
 
 let package = Package(
     name: "BlocKit",
-    platforms: [.iOS(.v26), .visionOS(.v1), .macOS(.v26)],
+    platforms: [.iOS(.v18), .visionOS(.v1), .macOS(.v15)],
     products: [
         // Products define the executables and libraries a package produces, and make them visible to other packages.
         .library(

@@ -30,11 +30,7 @@ public struct SecondaryGradientButton: View {
                 .frame(maxWidth: .infinity)
         }
         .controlSize(.large)
-        #if os(iOS)
-        .buttonStyle(.glass)
-        #else
-        .buttonStyle(.bordered)
-        #endif
+        .modifier(BlocGlassButtonModifier())
         .buttonBorderShape(.roundedRectangle(radius: 16))
         .tint(disabled ? .gray : color)
         .accessibilityLabel(title)
@@ -61,14 +57,24 @@ public struct SecondaryButton: View {
                 .frame(maxWidth: .infinity)
         }
         .controlSize(.large)
-        #if os(iOS)
-        .buttonStyle(.glass)
-        #else
-        .buttonStyle(.bordered)
-        #endif
+        .modifier(BlocGlassButtonModifier())
         .buttonBorderShape(.roundedRectangle(radius: 16))
         .accessibilityLabel(title)
         .accessibilityAddTraits(.isButton)
+    }
+}
+
+struct BlocGlassButtonModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        #if os(iOS)
+        if #available(iOS 26.0, *) {
+            content.buttonStyle(.glass)
+        } else {
+            content.buttonStyle(.bordered)
+        }
+        #else
+        content.buttonStyle(.bordered)
+        #endif
     }
 }
 
